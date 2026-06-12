@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <title>網頁版貪吃蛇</title>
+    <style>
+        body { text-align: center; background: #222; color: white; font-family: Arial, sans-serif; }
+        canvas { background: black; display: block; margin: 20px auto; border: 2px solid #fff; }
+    </style>
+</head>
+<body>
+    <h1>分數: <span id="score">0</span></h1>
+    <canvas id="gameCanvas" width="600" height="600"></canvas>
+
+    <script>
+        const canvas = document.getElementById("gameCanvas");
+        const ctx = canvas.getContext("2d");
+        const scoreLabel = document.getElementById("score");
+
+        const SPACE_SIZE = 30;
+        let score = 0;
+        let direction = "right";
+        let nextDirection = "right";
+        let snake = [{x: 0, y: 0}, {x: 0, y: 0}, {x: 0, y: 0}]; // 初始三節
+        let food = {x: 0, y: 0};
+
+        function createFood() {
+            food.x = Math.floor(Math.random() * (canvas.width / SPACE_SIZE)) * SPACE_SIZE;
+            food.y = Math.floor(Math.random() * (canvas.height / SPACE_SIZE)) * SPACE_SIZE;
+        }
+
+        function draw() {
+            // 清空畫布
+            ctx.fillStyle = "black";
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            // 畫蛇
+            ctx.fillStyle = "#00FF00";
+            snake.forEach(part => ctx.fillRect(part.x, part.y, SPACE_SIZE, SPACE_SIZE));
+
+            // 畫食物
+            ctx.fillStyle = "#FF0000";
+            ctx.beginPath();
+            ctx.arc(food.x + SPACE_SIZE/2, food.y + SPACE_SIZE/2, SPACE_SIZE/2, 0, Math.PI * 2);
+            ctx.fill();
+        }
+
+        function move() {
+            direction = nextDirection;
+            let head = {x: snake[0].x, y: snake[0].y};
+
+            if (direction === "up") head.y -= SPACE_SIZE;
+            else if (direction === "down") head.y += SPACE_SIZE;
+            else if (direction === "left") head.x -= SPACE_SIZE;
+            else if (direction === "right") head.x += SPACE_SIZE;
+
+            snake.unshift(head);
+
+            // 吃到食物
+            if (head.x === food.x && head.y === food.y) {
+                score++;
+                scoreLabel.innerText = score;
+                createFood();
+            } else {
+                snake.pop();
+            }
+
+            // 檢查碰撞
+            if (head.x < 0 || head.x >= canvas.width || head.y < 0 || head.y >= canvas.height ||
+                snake.slice(1).some(part => part.x === head.x && part.y === head.y)) {
+                alert("GAME OVER! 分數: " + score);
+                clearInterval(gameInterval);
+                location.reload();
+            }
+
+            draw();
+        }
+
+        // 監聽鍵盤
+        window.addEventListener("keydown", e => {
+            if ((e.key === "ArrowUp" || e.key === "w") && direction !== "down") nextDirection = "up";
+            else if ((e.key === "ArrowDown" || e.key === "s") && direction !== "top") nextDirection = "down"; // 修正反向
+            else if ((e.key === "ArrowLeft" || e.key === "a") && direction !== "right") nextDirection = "left";
+            else if ((e.key === "ArrowRight" || e.key === "d") && direction !== "left") nextDirection = "right";
+        });
+
+        createFood();
+        let gameInterval = setInterval(move, 100);
+    </script>
+</body>
+</html>
